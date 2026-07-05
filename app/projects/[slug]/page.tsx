@@ -2,6 +2,7 @@ import Image from "next/image";
 import { projects, Block } from "@/lib/projects";
 import { notFound } from "next/navigation";
 import { TransitionLink } from "@/app/components/TransitionLink";
+import { ProjectScrollObserver } from "@/app/components/ProjectScrollObserver";
 
 function renderBlock(block: Block, i: number) {
   if (block.type === "p") return <p key={i}>{block.text}</p>;
@@ -110,6 +111,8 @@ export default async function ProjectPage({
         <style>{`:root { --color-bg: ${project.color}; }`}</style>
       )}
 
+      <ProjectScrollObserver />
+
       <div className="project-cover">
         <TransitionLink href="/" direction="back">← Back</TransitionLink>
 
@@ -117,7 +120,9 @@ export default async function ProjectPage({
           <h1>{project.title}</h1>
           {project.subtitle && <p className="project-subtitle">{project.subtitle}</p>}
         </div>
+      </div>
 
+      <div className="project-body">
         {hasMeta && (
           <section className="project-meta">
             <div className="meta-col">
@@ -160,51 +165,51 @@ export default async function ProjectPage({
             </div>
           </section>
         )}
-      </div>
 
-      {beforePaired.map((section) => (
-        <section key={section.heading}>
-          <h2>{section.heading}</h2>
-          {section.blocks.map((block, i) => renderBlock(block, i))}
-        </section>
-      ))}
-
-      {pairedSections.length > 0 && (
-        <div className="paired-sections">
-          {pairedSections.map((section) => (
-            <div key={section.heading} className="paired-card">
-              <h3>{section.heading}</h3>
-              {section.blocks.map((block, i) => renderBlock(block, i))}
-            </div>
-          ))}
-        </div>
-      )}
-
-      {afterPaired.map((section) =>
-        OUTCOME_HEADINGS.has(section.heading) ? (
-          <section key={section.heading}>
-            <h2>{section.heading}</h2>
-            {renderOutcomeCards(section.blocks)}
-          </section>
-        ) : section.blocks.some((b) => b.type === "image-card") ? (
-          <section key={section.heading}>
-            <h2>{section.heading}</h2>
-            {renderImageCards(section.blocks)}
-          </section>
-        ) : section.blocks.some((b) => b.type === "h3") ? (
-          <section key={section.heading}>
-            <h2>{section.heading}</h2>
-            {renderSectionTimeline(section.blocks)}
-          </section>
-        ) : (
+        {beforePaired.map((section) => (
           <section key={section.heading}>
             <h2>{section.heading}</h2>
             {section.blocks.map((block, i) => renderBlock(block, i))}
           </section>
-        )
-      )}
+        ))}
 
-      {project.content && <p>{project.content}</p>}
+        {pairedSections.length > 0 && (
+          <div className="paired-sections">
+            {pairedSections.map((section) => (
+              <div key={section.heading} className="paired-card">
+                <h3>{section.heading}</h3>
+                {section.blocks.map((block, i) => renderBlock(block, i))}
+              </div>
+            ))}
+          </div>
+        )}
+
+        {afterPaired.map((section) =>
+          OUTCOME_HEADINGS.has(section.heading) ? (
+            <section key={section.heading}>
+              <h2>{section.heading}</h2>
+              {renderOutcomeCards(section.blocks)}
+            </section>
+          ) : section.blocks.some((b) => b.type === "image-card") ? (
+            <section key={section.heading}>
+              <h2>{section.heading}</h2>
+              {renderImageCards(section.blocks)}
+            </section>
+          ) : section.blocks.some((b) => b.type === "h3") ? (
+            <section key={section.heading}>
+              <h2>{section.heading}</h2>
+              {renderSectionTimeline(section.blocks)}
+            </section>
+          ) : (
+            <section key={section.heading}>
+              <h2>{section.heading}</h2>
+              {section.blocks.map((block, i) => renderBlock(block, i))}
+            </section>
+          )
+        )}
+
+        {project.content && <p>{project.content}</p>}
+      </div>
     </main>
   );
 }
