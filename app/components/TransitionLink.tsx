@@ -1,5 +1,5 @@
 'use client';
-import { useRouter } from 'next/navigation';
+import { usePageTransition } from './TransitionContext';
 
 interface Props {
   href: string;
@@ -9,18 +9,11 @@ interface Props {
 }
 
 export function TransitionLink({ href, direction = 'forward', className, children }: Props) {
-  const router = useRouter();
+  const { triggerExit } = usePageTransition();
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
-    if (!('startViewTransition' in document)) {
-      router.push(href);
-      return;
-    }
-    document.documentElement.dataset.transition = direction;
-    (document as Document & { startViewTransition: (cb: () => void) => { finished: Promise<void> } })
-      .startViewTransition(() => { router.push(href); })
-      .finished.finally(() => { delete document.documentElement.dataset.transition; });
+    triggerExit(href, direction);
   };
 
   return (

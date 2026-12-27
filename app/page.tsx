@@ -1,5 +1,6 @@
 import { projects } from "@/lib/projects";
 import { TransitionLink } from "./components/TransitionLink";
+import { IconArrowUpRight } from "./components/icons";
 
 export default function Home() {
   return (
@@ -12,10 +13,10 @@ export default function Home() {
           <em>user experience</em> and <em>digital design</em>.
         </h1>
         <div style={{ display: "flex", flexDirection: "column", gap: "0rem" }}>
-          <p>Currently a <strong>Product Designer</strong> at <a href="https://www.viva.com" target="_blank" rel="noopener noreferrer"><strong>viva.com</strong></a></p>
+          <p>Currently a <strong>Product Designer</strong> at <a className="inline-link" href="https://www.viva.com" target="_blank" rel="noopener noreferrer"><strong>viva.com</strong><IconArrowUpRight size={18} stroke={2} className="link-arrow" aria-hidden /></a></p>
           <p>
             Say hello at{" "}
-            <a href="mailto:kat.spatharou@gmail.com"><strong>kat.spatharou@gmail.com</strong></a>
+            <a className="inline-link" href="mailto:kat.spatharou@gmail.com"><strong>kat.spatharou@gmail.com</strong><IconArrowUpRight size={18} stroke={2} className="link-arrow" aria-hidden /></a>
               {/* {} or find me on <a
               href="https://www.linkedin.com/in/katspatharou"
               target="_blank"

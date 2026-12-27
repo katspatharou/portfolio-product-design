@@ -3,7 +3,19 @@ export type Block =
   | { type: "ul"; items: string[] }
   | { type: "ol"; items: string[] }
   | { type: "h3"; text: string }
-  | { type: "image-card"; src: string; alt: string; title: string; note?: string };
+  | {
+      type: "image-card";
+      src: string;
+      alt: string;
+      title?: string;
+      note?: string;
+      width?: number;
+      height?: number;
+      size?: "sm";
+      /* In a grid-layout project, render this image at half-column width so two
+         consecutive halves sit side by side. Ignored outside grid layout. */
+      half?: boolean;
+    };
 
 export type ProjectSection = {
   heading: string;
@@ -23,6 +35,19 @@ export type Project = {
   link?: string;
   tools?: string[];
   color?: string;
+  /* "grid": lay sections out on a 2-column grid — full/half-width images with
+     body text confined to the right column. Omit for the default flow layout. */
+  layout?: "grid";
+  /* When set, the top of the page is a full-width hero band (background colour
+     behind a centred image) with the title/subtitle/meta as text below it,
+     instead of the default coloured cover card. */
+  hero?: {
+    src: string;
+    alt: string;
+    width: number;
+    height: number;
+    background?: string;
+  };
   sections?: ProjectSection[];
   content: string;
 };
@@ -145,9 +170,212 @@ export const projects: Project[] = [
   {
     slug: "small-editions",
     title: "Small Editions",
+    subtitle: "Branding and cover design for a small-format literary imprint",
     year: "2018",
     context: "BA project",
     discipline: "Book cover design / Branding",
+    role: "Concept, identity & cover design",
+    timeline: "2018",
+    tools: ["Photoshop", "Illustrator", "InDesign"],
+    layout: "grid",
+    hero: {
+      src: "/projects/small-editions/intro-header.gif",
+      alt: "Small Editions animated series opener",
+      width: 900,
+      height: 711,
+      background: "#1a1917",
+    },
+    sections: [
+      {
+        heading: "Overview",
+        blocks: [
+          {
+            type: "p",
+            text: "A Bachelor's project to create a visual identity for a fictional publishing house and to establish the direction and aesthetic of the designs for its book collections. The “client” is Small Editions, a publisher of pocket-sized books based in Greece that exports its products abroad.",
+          },
+        ],
+      },
+      {
+        heading: "Identity",
+        blocks: [
+          {
+            type: "p",
+            text: "The logo is a simple, typographic mark that can sit within the book covers without clashing with the rest of the design elements.",
+          },
+          {
+            type: "image-card",
+            src: "/projects/small-editions/logo.jpg",
+            alt: "Small Editions logo in black and reversed white",
+            width: 1920,
+            height: 960,
+          },
+        ],
+      },
+      {
+        heading: "Books",
+        blocks: [
+          {
+            type: "p",
+            text: "Three collections were created to serve as samples of the company's publications: “Kafka”, “The Beats” and “C.P. Cavafy”.",
+          },
+        ],
+      },
+      {
+        heading: "Collection 01 — Kafka",
+        blocks: [
+          {
+            type: "image-card",
+            src: "/projects/small-editions/kafka-intro.jpg",
+            alt: "Kafka collection index listing three novels",
+            width: 1920,
+            height: 686,
+          },
+          {
+            type: "p",
+            text: "These books feature protagonists who have been pushed aside from society and are struggling to find their place in the world. In ‘Metamorphosis’, Gregor Samsa is alienated by his family because of his new form; in ‘The Trial’, Joseph K. cannot receive justice because of an inaccessible system; and in ‘The Castle’, K. struggles to fit into a community that neither accepts nor rejects him. The second common element of the books is the surreal character of Kafka’s worlds that these protagonists live in.",
+          },
+          {
+            type: "image-card",
+            src: "/projects/small-editions/kafka-books.jpg",
+            alt: "Front, spine and back covers of the three Kafka volumes",
+            width: 1920,
+            height: 3388,
+          },
+          {
+            type: "p",
+            text: "I chose to illustrate the themes by using only typography. The title and author’s name are literally “pushed aside” towards the margins of the covers, while the distorted letters in the background reference the surreal elements of the stories.",
+          },
+        ],
+      },
+      {
+        heading: "Collection 02 — The Beats",
+        blocks: [
+          {
+            type: "image-card",
+            src: "/projects/small-editions/the-beats-intro.jpg",
+            alt: "The Beats collection index listing three titles",
+            width: 1920,
+            height: 686,
+          },
+          {
+            type: "p",
+            text: "This collection features works of the three most influential members of the Beat Generation, a literary movement that started in the 1950s. They rejected the status quo of American life and wanted to find greater meaning in life through experimentation with art, drugs, spirituality and sexuality.",
+          },
+          {
+            type: "image-card",
+            src: "/projects/small-editions/the-beats-books.jpg",
+            alt: "Front, spine and back covers of the three Beats volumes",
+            width: 1920,
+            height: 3389,
+          },
+          {
+            type: "p",
+            text: "The roughly drawn lettering expresses the rebellious and raw character of the Beat Generation, set on top of shapes and photographs that portray young people from their era.",
+          },
+        ],
+      },
+      {
+        heading: "Collection 03 — C.P. Cavafy",
+        blocks: [
+          {
+            type: "image-card",
+            src: "/projects/small-editions/cp-cavafy-intro.jpg",
+            alt: "C.P. Cavafy collection index listing four volumes",
+            width: 1920,
+            height: 686,
+          },
+          {
+            type: "p",
+            text: "Creating this collection was prompted by the opening of the Cavafy archive to the public by the Onassis Foundation. This archive contains digitised pages of all his papers and notebooks — including personal letters, various notes and the unfinished poems that are included in this collection. For these covers, I created a collage of elements that resemble scraps from personal notebooks and diaries.",
+          },
+          {
+            type: "image-card",
+            src: "/projects/small-editions/cp-cavafy-books.jpg",
+            alt: "Front, spine and back covers of the four C.P. Cavafy volumes",
+            width: 1920,
+            height: 4466,
+          },
+        ],
+      },
+      {
+        heading: "Further brand exploration",
+        blocks: [
+          {
+            type: "p",
+            text: "To better define the brand's visuals, a business card, a few bags and some packaging were designed.",
+          },
+          {
+            type: "image-card",
+            src: "/projects/small-editions/cards.jpg",
+            alt: "Small Editions business cards, front and back",
+            width: 1920,
+            height: 1235,
+          },
+          {
+            type: "image-card",
+            src: "/projects/small-editions/paper-bag.jpg",
+            alt: "Black paper bag with wordmark and tagline",
+            width: 1920,
+            height: 1234,
+          },
+          {
+            type: "image-card",
+            src: "/projects/small-editions/tote-bag-white.jpg",
+            alt: "Natural canvas tote bag with wordmark and tiled pattern",
+            width: 1920,
+            height: 1235,
+            half: true,
+          },
+          {
+            type: "image-card",
+            src: "/projects/small-editions/tote-bag-black.jpg",
+            alt: "Black tote bag with Kafka collection artwork",
+            width: 1920,
+            height: 1235,
+            half: true,
+          },
+          {
+            type: "image-card",
+            src: "/projects/small-editions/gift-packaging.jpg",
+            alt: "Gift wrap tiled with the Small wordmark and per-author seals",
+            width: 1920,
+            height: 752,
+          },
+          {
+            type: "image-card",
+            src: "/projects/small-editions/kafka-sticker.jpg",
+            alt: "Kafka die-cut seal",
+            width: 443,
+            height: 446,
+            size: "sm",
+          },
+          {
+            type: "image-card",
+            src: "/projects/small-editions/the-beats-sticker.jpg",
+            alt: "The Beats die-cut seal reading Beatniks",
+            width: 443,
+            height: 446,
+            size: "sm",
+          },
+          {
+            type: "image-card",
+            src: "/projects/small-editions/cp-cavafy-sticker.jpg",
+            alt: "C.P. Cavafy die-cut seal",
+            width: 443,
+            height: 446,
+            size: "sm",
+          },
+          {
+            type: "image-card",
+            src: "/projects/small-editions/small-editions-sticker.jpg",
+            alt: "Small Editions master brand seal",
+            width: 443,
+            height: 446,
+            size: "sm",
+          },
+        ],
+      },
+    ],
     content: "",
   },
 ];

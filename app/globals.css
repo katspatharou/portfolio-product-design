@@ -19,16 +19,13 @@
 /* ─── Page background & text colour ─────────────────────────────────────── */
 
 html {
-  background-color: var(--color-bg);
+  /* Background is painted by TransitionShell's fixed bg layer so it can
+     cross-fade independently of the sliding content. --color-bg is still
+     used for text/border/hover color-mixing throughout. */
+  background-color: transparent;
   color: var(--color-text);
   position: relative;
   padding-top: 0;
-  transition: background-color 0.8s ease;
-}
-
-html.project-unlocked,
-html.project-unlocked body {
-  background-color: #ECEBE7;
 }
 
 /* Paper-grain noise — sits between html background and body content */
@@ -49,7 +46,8 @@ html.project-unlocked body {
 body {
   position: relative;
   z-index: 1;
-  font-family: var(--font-inter), sans-serif;
+  /* font-family: var(--font-inter), sans-serif; */
+  font-family: "neue-haas-unica", sans-serif;
   font-size: 16px;
   line-height: 1.2;
   max-width: 1440px;
@@ -58,7 +56,6 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  transition: background-color 0.8s ease;
   font-feature-settings:
     'liga' 1, 'calt' 1,   /* standard ligatures + contextual alternates */
     'dlig' 1,             /* discretionary ligatures */
@@ -139,12 +136,6 @@ a {
 
 a:hover {
   text-decoration: underline;
-}
-
-a[target="_blank"]::after,
-a[href^="mailto:"]::after {
-  content: " ↗";
-  font-style: normal;
 }
 
 /* Keyboard-focus ring */
@@ -321,32 +312,56 @@ section {
   padding-inline: 1.5rem;
 }
 
-/* ─── View transitions ───────────────────────────────────────────────────── */
+/* ─── Page transition — content layer (position only) ────────────────────────
+   The background cross-fade lives on TransitionShell's fixed bg layer and runs
+   independently. Here the content slides: out to the left / in from the right on
+   forward navigation, mirrored on back. The two layers overlap but aren't synced
+   — the bg starts ~80ms later and finishes slightly after the content settles. */
 
-@keyframes slide-in-from-right {
-  from { transform: translateX(100%); }
+@keyframes content-out-left {
+  from { transform: translateX(0); opacity: 1; }
+  to   { transform: translateX(-6%); opacity: 0; }
 }
-@keyframes slide-out-to-left {
-  to { transform: translateX(-8%); opacity: 0; }
+@keyframes content-out-right {
+  from { transform: translateX(0); opacity: 1; }
+  to   { transform: translateX(6%); opacity: 0; }
 }
-@keyframes slide-in-from-left {
-  from { transform: translateX(-8%); opacity: 0; }
+@keyframes content-in-right {
+  from { transform: translateX(5%); opacity: 0; }
+  to   { transform: translateX(0); opacity: 1; }
 }
-@keyframes slide-out-to-right {
-  to { transform: translateX(100%); }
+@keyframes content-in-left {
+  from { transform: translateX(-5%); opacity: 0; }
+  to   { transform: translateX(0); opacity: 1; }
 }
 
-[data-transition="forward"]::view-transition-new(root) {
-  animation: 380ms cubic-bezier(0.25, 0.46, 0.45, 0.94) slide-in-from-right;
+[data-phase="exit-forward"] {
+  animation: content-out-left 350ms ease-out forwards;
+  pointer-events: none;
 }
-[data-transition="forward"]::view-transition-old(root) {
-  animation: 380ms cubic-bezier(0.25, 0.46, 0.45, 0.94) slide-out-to-left;
+[data-phase="exit-back"] {
+  animation: content-out-right 350ms ease-out forwards;
+  pointer-events: none;
 }
-[data-transition="back"]::view-transition-new(root) {
-  animation: 380ms cubic-bezier(0.25, 0.46, 0.45, 0.94) slide-in-from-left;
+[data-phase="enter-forward"] {
+  animation: content-in-right 350ms ease-out forwards;
 }
-[data-transition="back"]::view-transition-old(root) {
-  animation: 380ms cubic-bezier(0.25, 0.46, 0.45, 0.94) slide-out-to-right;
+[data-phase="enter-back"] {
+  animation: content-in-left 350ms ease-out forwards;
+}
+
+/* The content wrapper sits between body and main — make it a transparent
+   flex passthrough so main's `flex: 1` (footer push, full-height cover) works. */
+body > [data-phase] {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0; /* structural wrapper — cancel the global padding-top reset */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-phase] { animation: none !important; }
 }
 
 /* ─── Project detail page ────────────────────────────────────────────────── */
@@ -357,14 +372,23 @@ section {
   gap: 1.5rem;
 }
 
+/* Identity card — the project's accent color, framed by the cream page.
+   The cream frame comes from body padding + the card's own margin, so the
+   card reads as a bounded object rather than a full-bleed background. */
 .project-cover {
-  position: sticky;
-  top: 0;
-  height: 100dvh;
-  z-index: 0;
+  background-color: var(--color-bg);
+  border-radius: 20px;
+  /* Bleed past the body gutter to ~1rem off the viewport; add the bleed back as
+     padding so the content lands at --content-inset (aligned with below). */
+  margin-inline: calc(-1 * var(--card-bleed));
+  /* Pull up under the body's 3rem top padding to leave a ~1rem top frame,
+     matching the 1rem side gaps, and fill the rest of the landing viewport. */
+  margin-top: -2rem;
+  padding: 2.5rem calc(var(--content-inset) + var(--card-bleed)) 3rem;
+  margin-bottom: 3rem;
+  min-height: calc(100dvh - 2rem);
   display: flex;
   flex-direction: column;
-  padding-top: 0;
   gap: 0;
 }
 
@@ -372,41 +396,97 @@ section {
   padding-top: 0;
 }
 
-/* Title pinned at the 2/3 mark; stays fixed while content rises from below */
-.project-cover-title {
-  position: absolute;
-  top: 62%;
-  transform: translateY(-50%);
+/* ─── Sticky nav — collapsed card ───────────────────────────────────────────
+   Appears once the identity card scrolls out of view: back button on the left,
+   project title on the right, with a thin hero-color accent on the left edge. */
+.project-nav {
+  position: fixed;
+  top: 0;
   left: 0;
   right: 0;
+  z-index: 30;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 1.5rem;
+  background: var(--color-bg);
+  border-bottom: 1px solid color-mix(in srgb, #000 12%, transparent);
+
+  opacity: 0;
+  transform: translateY(-100%);
+  transition: opacity 240ms ease, transform 240ms ease;
+  pointer-events: none;
+}
+
+.project-nav[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.project-nav-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  font-size: 14px;
+  color: var(--color-text);
+  flex-shrink: 0;
+}
+
+/* Inline links that pair text with a leading/trailing icon. */
+.inline-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25em;
+}
+
+.cover-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+/* The global `* { padding-top: 1rem }` reset squashes inline SVG icons; undo it
+   for icons and stop flex from shrinking them. */
+.inline-link svg,
+.cover-back svg,
+.project-nav-back svg {
+  padding: 0;
+  flex-shrink: 0;
+}
+
+/* The arrow-up-right glyph leaves empty space below it inside its viewBox, so
+   baseline-aligning the box floats the arrow above the text baseline. Nudge it
+   down so the visible arrow sits on the baseline. */
+.link-arrow {
+  transform: translateY(4px);
+}
+
+.project-nav-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-nav { transition: none; }
+}
+
+.project-cover-title {
+  flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   gap: 0.5rem;
-  padding-top: 0;
+  padding-bottom: 2rem;
 }
 
 .project-cover-title > * {
-  padding-top: 0;
-}
-
-/* Content body slides over the sticky cover (higher z-index) */
-.project-body {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 3rem;
-  padding-top: 4rem;
-  padding-bottom: 3rem;
-  background-color: var(--color-bg);
-  transition: background-color 0.8s ease;
-}
-
-html.project-unlocked .project-body {
-  background-color: #ECEBE7;
-}
-
-.project-body > * {
   padding-top: 0;
 }
 
@@ -436,6 +516,63 @@ html.project-unlocked .project-body {
 }
 
 /* .meta-label was opacity: 0.55 */
+
+/* ─── Hero (project.hero) ───────────────────────────────────────────────────
+   Full-width band in the media's own background colour with the image centred,
+   used instead of the coloured cover card. Title/subtitle/meta sit as text
+   below it (.project-intro). */
+.project-hero {
+  position: relative;
+  width: 100%;
+  /* Pull up under the body's 3rem top padding to leave a ~1rem top frame */
+  margin-top: -2rem;
+  padding: 3.5rem 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.project-hero-media {
+  width: 100%;
+  max-width: 760px;
+  line-height: 0;
+}
+
+.hero-back {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-top: 0;
+  color: #fff;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.hero-back:hover {
+  text-decoration: underline;
+}
+
+.project-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding-inline: var(--content-inset);
+}
+
+.project-intro > * {
+  padding-top: 0;
+}
+
+/* In the intro (unlike the tall cover card) the title shouldn't stretch,
+   push to the bottom, or reserve bottom padding */
+.project-intro .project-cover-title {
+  flex: none;
+  justify-content: flex-start;
+  padding-bottom: 0;
+}
 
 .paired-sections {
   display: flex;
@@ -486,12 +623,26 @@ html.project-unlocked .project-body {
   }
 }
 
-/* Project page — centered content column */
+/* Project page — content column matches the home page's max-width (body).
+   Paragraphs stay capped narrower below for readability.
+   --content-inset is where the card's content and the content below both align.
+   --card-bleed lets the card extend past the body's 1.5rem gutter so it sits
+   ~1rem off the viewport edges, while the extra padding keeps content in place. */
 main.project {
-  max-width: 1024px;
+  --content-inset: 2.5rem;
+  --card-bleed: 0.5rem;
+  max-width: 1440px;
   margin-inline: auto;
   width: 100%;
-  gap: 0;
+  padding-top: 0; /* cancel the global padding-top reset above the card */
+}
+
+/* Content below the card: same max-width as the card, inset by the card's
+   side padding so it aligns with the card's content rather than its border. */
+main.project > section,
+main.project > .paired-sections,
+main.project > p {
+  padding-inline: var(--content-inset);
 }
 
 main.project h1 {
@@ -537,9 +688,25 @@ main.project p {
 /* ─── Image cards (Flows & Designs) ─────────────────────────────────────── */
 
 .image-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+}
+
+/* Small-image variant (e.g. stickers/seals): a wrapping row of cards that grow
+   to fill the width evenly instead of a full-bleed stack. */
+.image-cards--grid {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 1.5rem 2rem;
+}
+
+.image-cards--grid .image-card {
+  flex: 1 1 140px;
+}
+
+.image-cards--grid .image-card-caption {
+  padding: 0;
 }
 
 .image-card {
@@ -553,19 +720,15 @@ main.project p {
 }
 
 .image-card-img {
-  position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4;
-  border-radius: 12px;
-  overflow: hidden;
-  background-color: color-mix(in srgb, var(--color-text) 6%, transparent);
+  line-height: 0;
 }
 
 .image-card-caption {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  padding: 0;
+  padding: 0 1rem;
 }
 
 .image-card-title {
@@ -579,16 +742,88 @@ main.project p {
   line-height: 1.4;
 }
 
-@media (max-width: 640px) {
-  .image-cards {
+/* ─── Grid layout (opt-in per project via layout: "grid") ───────────────────
+   Two equal columns with a 24px gutter. Images span the full width or a single
+   column (half); body text is confined to the right column so it never runs
+   wider than one column. */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 24px;
+  row-gap: 2rem;
+  align-items: start;
+}
+
+/* row-gap handles vertical rhythm; drop the global padding-top on grid items */
+.project-grid > * {
+  padding-top: 0;
+}
+
+/* All text sits in the right column and fills it, never wider */
+.project-grid > h2,
+.project-grid > h3,
+.project-grid > p,
+.project-grid > ul,
+.project-grid > ol {
+  grid-column: 2 / 3;
+  max-width: none;
+}
+
+/* Full-width image spans both columns; half spans a single column so two in a
+   row sit side by side */
+.project-grid > .grid-figure {
+  grid-column: 1 / -1;
+}
+
+.project-grid > .grid-figure--half {
+  grid-column: span 1;
+}
+
+.grid-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.grid-figure-img {
+  width: 100%;
+  line-height: 0;
+}
+
+/* Small images (stickers/seals): a full-width row whose cards grow to fill it */
+.project-grid > .sticker-row {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 2rem;
+}
+
+.sticker-row .grid-figure {
+  flex: 1 1 140px;
+}
+
+/* Single column on narrow screens */
+@media (max-width: 720px) {
+  .project-grid {
     grid-template-columns: 1fr;
+  }
+
+  .project-grid > h2,
+  .project-grid > h3,
+  .project-grid > p,
+  .project-grid > ul,
+  .project-grid > ol,
+  .project-grid > .grid-figure--half {
+    grid-column: 1 / -1;
   }
 }
 
 /* ─── Scrollbar ───────────────────────────────────────────────────────────── */
 
 :root {
-  scrollbar-color: #444444 var(--color-bg);
+  /* Transparent track shows the real page background (painted by the
+     transition layer), so it matches whether that's yellow or cream. */
+  scrollbar-color: #444444 transparent;
   scrollbar-width: thin;
 }
 
@@ -597,7 +832,7 @@ main.project p {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-bg);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
